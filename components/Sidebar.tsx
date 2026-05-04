@@ -1,4 +1,3 @@
-// components/Sidebar.tsx
 'use client';
 
 import { 
@@ -14,7 +13,8 @@ import {
   HandCoins, 
   Settings, 
   GraduationCap,
-  LogOut 
+  LogOut,
+  ShoppingCart // Importation de l'icône pour la caisse
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -39,19 +39,22 @@ export default function Sidebar() {
       await signOut(auth);
       
       // 2. Forcer la redirection vers login
-      // On utilise window.location.href pour être sûr de vider tout le cache React sur le réseau
       window.location.href = '/login'; 
     } catch (error) {
       console.error("Erreur lors de la déconnexion:", error);
-      // Repli si jamais ça échoue
       router.push('/login');
     }
   };
 
+  // Liste des menus mise à jour avec la Caisse
   const menuItems = [
     { name: "Dashboard", href: "/", icon: LayoutDashboard, roles: ['admin', 'informaticien', 'caissiere'] },
     { name: "Employés", href: "/employes", icon: Users, roles: ['admin', 'informaticien'] },
     { name: "Managers", href: "/managers", icon: UserCog, roles: ['admin', 'informaticien'] },
+    
+    // NOUVEAU : La Caisse (POS)
+    { name: "Caisse & Facturation", href: "/caisse", icon: ShoppingCart, roles: ['admin', 'caissiere', 'informaticien'] },
+    
     { name: "Clients/Partenaires", href: "/partenaires", icon: HeartHandshake, roles: ['admin', 'secretaire', 'informaticien'] },
     { name: "Services", href: "/services", icon: BriefcaseBusiness, roles: ['admin', 'secretaire', 'informaticien'] },
     { name: "Présences", href: "/presences", icon: CalendarCheck, roles: ['admin', 'secretaire', 'informaticien'] },
@@ -78,6 +81,7 @@ export default function Sidebar() {
 
       <nav className="space-y-1 flex-1 overflow-y-auto pr-2 custom-scrollbar">
         {menuItems.map((item) => {
+          // Si l'utilisateur n'est pas admin et que son rôle n'est pas dans la liste autorisée, on cache l'item
           if (role !== 'admin' && !item.roles.includes(role || '')) return null;
 
           const isActive = pathname === item.href;
